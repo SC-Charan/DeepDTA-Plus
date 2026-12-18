@@ -3,6 +3,8 @@
 > **Drug-Target Binding Affinity Prediction Platform — Team G1542**
 >
 > An end-to-end platform for predicting drug-target binding affinity ($pK_d$) using PyTorch dual-branch 1D CNNs, ensemble variance for uncertainty estimation, and modern web services.
+>
+> **🌐 Live Web App:** [https://deepdta-plus.vercel.app/](https://deepdta-plus.vercel.app/)
 
 ---
 
