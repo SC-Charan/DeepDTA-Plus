@@ -50,6 +50,7 @@ export interface PredictionResult {
   binding_explanation: string;
   created_at: string;
   is_mock?: boolean;
+  source?: "model" | "mock";
   baselines: BaselineComparison[];
   residues: ResidueInteraction[];
   selectivity?: KinaseSelectivityItem[];
@@ -65,6 +66,7 @@ export interface BatchItem {
   kd_nM?: number;
   uncertainty?: number;
   binding_level?: BindingCategory;
+  source?: "model" | "mock";
   status: "pending" | "processing" | "completed" | "failed";
   error?: string;
 }
@@ -80,6 +82,7 @@ export interface HistoryItem {
   kd_nM: number;
   uncertainty: number;
   binding_level: BindingCategory;
+  source?: "model" | "mock";
   status: "completed" | "failed";
   created_at: string;
   notes?: string;

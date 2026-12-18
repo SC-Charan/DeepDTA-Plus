@@ -50,6 +50,7 @@ export async function POST(req: NextRequest) {
             kd_nM: r.kd_nM,
             uncertainty: r.uncertainty,
             binding_level: r.binding_level,
+            source: "model",
             status: "completed",
           };
         });
@@ -82,6 +83,7 @@ export async function POST(req: NextRequest) {
           kd_nM: pred.kd_nM,
           uncertainty: pred.uncertainty,
           binding_level: pred.binding_level,
+          source: "mock",
           status: "completed",
         };
       } catch {

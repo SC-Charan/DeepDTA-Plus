@@ -64,6 +64,7 @@ export async function POST(req: NextRequest) {
           binding_explanation: `Model evaluated via PyTorch FastAPI microservice (${data.binding_level}).`,
           created_at: new Date().toISOString(),
           is_mock: false,
+          source: "model",
           baselines: [
             { model: "DeepDTA+ Ensemble (Ours)", ci: 0.8852, mse: 0.274, r2m: 0.6009, aupr: 0.7088 },
             { model: "DeepDTA+ Similarity GBM", ci: 0.8813, mse: 0.2829, r2m: 0.6003, aupr: 0.6975 },

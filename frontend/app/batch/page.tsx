@@ -200,6 +200,7 @@ export default function BatchScreeningPage() {
       Equilibrium_Kd_nM: item.kd_nM ?? "N/A",
       Uncertainty_Spread: item.uncertainty ?? "N/A",
       Binding_Level: item.binding_level ?? "Unprocessed",
+      Prediction_Source: item.source === "mock" ? "MOCK (not a real model prediction)" : (item.source ?? "unknown"),
       Status: item.status,
     }));
     exportToCsv(`deepdta_screening_${targetProtein.id}_${Date.now()}.csv`, exportRows);
@@ -598,8 +599,13 @@ export default function BatchScreeningPage() {
                       </td>
                       <td className="py-2.5 px-3 text-center">
                         {item.status === "completed" ? (
-                          <span className="inline-flex items-center gap-1 text-[10px] text-emerald-400 font-mono">
+                          <span className="inline-flex items-center gap-1.5 text-[10px] text-emerald-400 font-mono">
                             <CheckCircle2 className="h-3 w-3" /> Done
+                            {item.source === "mock" && (
+                              <span className="rounded px-1.5 py-0.5 bg-amber-500/15 border border-amber-500/30 text-amber-300 font-semibold">
+                                MOCK
+                              </span>
+                            )}
                           </span>
                         ) : item.status === "failed" ? (
                           <span className="inline-flex items-center gap-1 text-[10px] text-red-400 font-mono">

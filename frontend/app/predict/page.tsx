@@ -661,11 +661,18 @@ function PredictorStudioContent() {
         <div className="lg:col-span-7 space-y-3">
           {result ? (
             <div className="space-y-3">
-              {/* FLAW-A FIX: Inference mode transparency banner */}
-              <div className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/5 px-3.5 py-2 text-xs text-emerald-300">
-                <span className="text-emerald-400">✓</span>
-                <span><span className="font-semibold text-emerald-200">Live Ensemble Inference</span> — Dual-Engine PyTorch CNN + 3× GBM interaction head with calibrated confidence intervals.</span>
-              </div>
+              {/* Inference mode transparency banner */}
+              {result.source === "mock" || result.is_mock ? (
+                <div className="flex items-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3.5 py-2 text-xs text-amber-200">
+                  <span className="font-bold text-amber-400">⚠ MOCK</span>
+                  <span><span className="font-semibold text-amber-100">MOCK — not a real model prediction.</span> Backend unreachable; deterministic client-side fallback shown.</span>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/5 px-3.5 py-2 text-xs text-emerald-300">
+                  <span className="text-emerald-400">✓</span>
+                  <span><span className="font-semibold text-emerald-200">Live Ensemble Inference</span> — Dual-Engine PyTorch CNN + 3× GBM interaction head with calibrated confidence intervals.</span>
+                </div>
+              )}
               {/* HIGHLIGHTED BINDING AFFINITY STATUS CARD */}
               <Card className="border-surface-border relative overflow-hidden bg-gradient-to-br from-surface-card to-[#09101D] shadow-xl">
                 <div className="absolute right-0 top-0 h-36 w-36 bg-brand-500/10 blur-3xl pointer-events-none" />
@@ -677,10 +684,16 @@ function PredictorStudioContent() {
                         <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400">
                           Inference Output
                         </span>
-                        <span className="inline-flex items-center gap-1 text-[10px] text-brand-400 font-medium px-2 py-0.5 rounded-full bg-brand-500/10 border border-brand-500/20">
-                          <ShieldCheck className="h-3 w-3" />
-                          Calibrated Ensemble
-                        </span>
+                        {result.source === "mock" || result.is_mock ? (
+                          <span className="inline-flex items-center gap-1 text-[10px] text-amber-300 font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30">
+                            MOCK — not a real model prediction
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 text-[10px] text-brand-400 font-medium px-2 py-0.5 rounded-full bg-brand-500/10 border border-brand-500/20">
+                            <ShieldCheck className="h-3 w-3" />
+                            Calibrated Ensemble
+                          </span>
+                        )}
                       </div>
                       <h2 className="text-lg font-bold text-white mt-0.5">
                         {result.compound_name || "Compound"} + {result.target_name || "Target"}

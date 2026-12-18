@@ -53,6 +53,7 @@ export async function predictAffinity(request: PredictionRequest): Promise<Predi
       result.pkd = Number(result.pkd) || 7.0;
       result.kd_nM = Number(result.kd_nM) || Math.pow(10, 9 - result.pkd);
       result.uncertainty = Number(result.uncertainty) || 0.15;
+      result.source = result.source ?? (result.is_mock ? "mock" : "model");
       saveRunToHistory(result);
       return result;
     }
@@ -105,6 +106,7 @@ export async function predictBatch(items: BatchItem[]): Promise<BatchItem[]> {
         kd_nM: pred.kd_nM,
         uncertainty: pred.uncertainty,
         binding_level: pred.binding_level,
+        source: "mock",
         status: "completed",
       };
     } catch {
@@ -142,6 +144,7 @@ export function saveRunToHistory(result: PredictionResult): void {
       kd_nM: result.kd_nM,
       uncertainty: result.uncertainty,
       binding_level: result.binding_level,
+      source: result.source ?? (result.is_mock ? "mock" : "model"),
       status: "completed",
       created_at: result.created_at,
     };
