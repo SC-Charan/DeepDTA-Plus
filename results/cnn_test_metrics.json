@@ -1,0 +1,18 @@
+{
+  "dataset": "Davis",
+  "split": "official_test_fold",
+  "checkpoint": "results/checkpoints/deepdta_cnn_best.pt",
+  "checkpoint_epoch": 70,
+  "checkpoint_val_ci": 0.8866212962485939,
+  "checkpoint_val_mse": 0.24931855729756042,
+  "num_test": 5010,
+  "evaluated_at": "2026-12-18 16:15:36",
+  "elapsed_sec": 11.76,
+  "test_metrics": {
+    "ci": 0.8872592765711816,
+    "mse": 0.2555092764871836,
+    "r2m": 0.6138105150455776,
+    "aupr": 0.734971359618248,
+    "spearman": 0.6959438369368613
+  }
+}

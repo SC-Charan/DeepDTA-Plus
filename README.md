@@ -68,7 +68,7 @@ DeepDTA-master/
 
 ## 📊 Benchmark Results
 
-All reported numbers are verified directly against `results/metrics.json` and `results/checkpoints/training_summary.json`.
+All reported numbers are verified directly against `results/metrics.json`, `results/cnn_test_metrics.json`, and `results/checkpoints/training_summary.json`.
 
 ### 1. Davis Dataset (Standard Random Split)
 
@@ -76,7 +76,8 @@ All reported numbers are verified directly against `results/metrics.json` and `r
 
 | Model | CI ↑ | MSE ↓ | $r_m^2$ ↑ | AUPR ↑ | Source / Notes |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| **DeepDTA+ CNN (Ours)** | **0.8866** | *not evaluated on test fold* | *not evaluated on test fold* | *not evaluated on test fold* | Best validation-fold CI (epoch 70) |
+| **DeepDTA+ CNN (Ours — test)** | **0.8873** | **0.2555** | 0.6138 | 0.7350 | Official test fold (`results/cnn_test_metrics.json`, epoch 70) |
+| **DeepDTA+ CNN (Ours — validation)** | **0.8866** | 0.2493 | — | — | Best validation-fold (fold 0, epoch 70, `training_summary.json`) |
 | **DeepDTA+ Ensemble (Ours)** | **0.8852** | **0.2740** | 0.6009 | 0.7088 | 3 similarity-GBM seeds (test fold) |
 | DeepDTA+ Similarity GBM | 0.8813 | 0.2829 | 0.6003 | 0.6975 | Single seed baseline |
 | DeepDTA CNN (Original paper) | 0.878 | 0.261 | 0.630 | 0.714 | Öztürk et al. (2018) Table 1 |
@@ -86,7 +87,7 @@ All reported numbers are verified directly against `results/metrics.json` and `r
 
 > **Ensemble Architecture Clarification**: The benchmarked ensemble in `results/metrics.json` consists of 3 `SimilarityGBM` seeds evaluated on the official test fold. The live FastAPI prediction service additionally includes the trained PyTorch `DeepDTACNN` in the ensemble whenever `results/checkpoints/deepdta_cnn_best.pt` is present.
 >
-> **Understanding the Evaluation Metrics**: Our 100-epoch CNN achieved a best validation-fold CI of **0.8866** at epoch 70. On the test fold, our benchmarked ensemble achieves **0.8852 CI**, ranking higher than the original paper's **0.878 CI**, though with an MSE of **0.2740** compared to the paper's **0.261**. This illustrates a standard ranking vs. calibration trade-off: ensemble averaging reliably orders relative binding strengths, while slightly smoothing out extreme affinity values.
+> **Understanding the Evaluation Metrics**: Our 100-epoch CNN achieved a best validation-fold CI of **0.8866** (validation MSE **0.2493**) at epoch 70 (`training_summary.json`), and on the held-out official test fold achieves **0.8873 CI** and **0.2555 MSE** (`results/cnn_test_metrics.json`). On the test fold, our benchmarked 3-seed Similarity-GBM ensemble achieves **0.8852 CI** and **0.2740 MSE**, ranking higher than the original paper's **0.878 CI** (with MSE **0.261**).
 
 ### 2. Generalization Under Cold-Entity Splits (5 Independent Seeds)
 

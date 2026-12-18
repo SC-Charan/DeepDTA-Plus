@@ -56,6 +56,46 @@ def check_numbers():
         )
         print(f"Verified all benchmark numbers in {path} match results/metrics.json.")
 
+    # Verify README against training_summary.json, cnn_test_metrics.json, and KIBA table
+    with open("README.md", "r", encoding="utf-8") as f:
+        readme = f.read()
+
+    summary_path = "results/checkpoints/training_summary.json"
+    with open(summary_path, "r") as f:
+        summary = json.load(f)
+    val_ci = f"{summary['best_val_ci']:.4f}"
+    assert val_ci in readme, f"README.md: Missing CNN validation CI ({val_ci})"
+    assert f"epoch {summary['best_epoch']}" in readme, (
+        f"README.md: Missing CNN best epoch ({summary['best_epoch']})"
+    )
+    print(f"Verified CNN validation summary in README.md matches {summary_path}.")
+
+    cnn_test_path = "results/cnn_test_metrics.json"
+    with open(cnn_test_path, "r") as f:
+        cnn_test = json.load(f)["test_metrics"]
+    for key in ("ci", "mse", "r2m", "aupr"):
+        val_str = f"{cnn_test[key]:.4f}"
+        assert val_str in readme, f"README.md: Missing CNN test {key} ({val_str})"
+    print(f"Verified CNN test-fold metrics in README.md match {cnn_test_path}.")
+
+    kiba = metrics["kiba_random_split"]
+    for model_key in (
+        "dtaplus_neural_2tower",
+        "dtaplus_tuned_ensemble",
+        "deepdta_paper_cnn",
+        "simboost_paper",
+        "kronrls_paper",
+    ):
+        ci_val = kiba[model_key]["ci"]
+        mse_val = kiba[model_key]["mse"]
+        assert str(round(ci_val, 4)) in readme or f"{ci_val:.3f}" in readme, (
+            f"README.md: Missing KIBA {model_key} CI ({ci_val})"
+        )
+        assert str(round(mse_val, 4)) in readme or f"{mse_val:.3f}" in readme, (
+            f"README.md: Missing KIBA {model_key} MSE ({mse_val})"
+        )
+    print("Verified KIBA table in README.md matches results/metrics.json.")
+
     print("\nAll README and report numbers successfully verified!")
 
 

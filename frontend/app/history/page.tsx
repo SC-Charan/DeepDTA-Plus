@@ -222,12 +222,19 @@ export default function HistoryPage() {
                       </p>
                     </div>
 
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium ${styles.badgeClass}`}
-                    >
-                      <span className={`h-1.5 w-1.5 rounded-full ${styles.dotColor}`} />
-                      {run.binding_level}
-                    </span>
+                    <div className="flex flex-col items-end gap-1">
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium ${styles.badgeClass}`}
+                      >
+                        <span className={`h-1.5 w-1.5 rounded-full ${styles.dotColor}`} />
+                        {run.binding_level}
+                      </span>
+                      {run.source === "mock" && (
+                        <span className="rounded-full border border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
+                          MOCK — not real
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </CardHeader>
 

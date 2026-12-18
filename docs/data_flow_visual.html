@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 15px rgba(9, 161, 161, 0.2); }
+      50% { box-shadow: 0 0 25px rgba(9, 161, 161, 0.5); }
+    }
+    .flow-line {
+      position: relative;
+    }
+    .flow-line::after {
+      content: '▼';
+      display: block;
+      text-align: center;
+      color: #09A1A1;
+      font-size: 14px;
+      margin: 8px 0;
+      animation: bounce 1.5s infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(4px); }
+    }
+  </style>
+</head>
+<body class="bg-[#070D12] text-slate-200 font-sans p-4 sm:p-6 select-none">
+  <div class="max-w-4xl mx-auto space-y-6">
+
+    <!-- Header -->
+    <div class="border-b border-slate-800 pb-4">
+      <div class="flex items-center justify-between">
+        <h1 class="text-xl sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2">
+          <span class="text-[#09A1A1]">⚡</span> DeepDTA+ End-to-End Data Pipeline
+        </h1>
+        <span class="text-xs bg-[#09A1A1]/10 text-[#09A1A1] border border-[#09A1A1]/30 px-2.5 py-1 rounded-full font-mono">
+          Latency: ~12ms (CPU)
+        </span>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-400 mt-1">
+        Visualizing data transformation from raw chemical sequences to pharmacological binding verdicts.
+      </p>
+    </div>
+
+    <!-- Stage 1: Input Layer -->
+    <div class="bg-[#0C151D] border border-slate-800 rounded-xl p-4 sm:p-5 relative shadow-lg">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs font-bold text-[#F6C992] uppercase tracking-wider flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-[#F6C992]"></span> Stage 1: Raw Input Strings
+        </span>
+        <span class="text-[11px] font-mono text-slate-500">JSON Payload</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="bg-[#080E14] border border-slate-800/80 rounded-lg p-3">
+          <div class="text-xs font-semibold text-slate-300 flex justify-between">
+            <span>Drug Molecule (SMILES)</span>
+            <span class="text-[#F6C992] font-mono text-[10px]">L = 68 chars</span>
+          </div>
+          <div class="mt-1.5 font-mono text-[11px] text-[#ACC0D3] bg-black/40 p-2 rounded border border-slate-800 overflow-x-auto truncate">
+            CC1=C(C(=CC=C1)Cl)NC(=O)C2=CN=C(S2)NC3=CC(=NC(=N3)C)...
+          </div>
+          <div class="text-[10px] text-slate-500 mt-1">Compound: Dasatinib (Kinase Inhibitor)</div>
+        </div>
+        <div class="bg-[#080E14] border border-slate-800/80 rounded-lg p-3">
+          <div class="text-xs font-semibold text-slate-300 flex justify-between">
+            <span>Target Kinase (FASTA)</span>
+            <span class="text-[#09A1A1] font-mono text-[10px]">L = 1000 residues</span>
+          </div>
+          <div class="mt-1.5 font-mono text-[11px] text-[#ACC0D3] bg-black/40 p-2 rounded border border-slate-800 overflow-x-auto truncate">
+            MLEICLKLVGCKSKKGLSSSSSCYLEEALQRPVASDFEPQGLSEAARWN...
+          </div>
+          <div class="text-[10px] text-slate-500 mt-1">Target: ABL1 (Human Tyrosine Kinase)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Arrow -->
+    <div class="flow-line"></div>
+
+    <!-- Stage 2: Tokenization & SVD Projection -->
+    <div class="bg-[#0C151D] border border-slate-800 rounded-xl p-4 sm:p-5 shadow-lg">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs font-bold text-[#ACC0D3] uppercase tracking-wider flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-[#ACC0D3]"></span> Stage 2: SVD Featurization & Latent Projection
+        </span>
+        <span class="text-[11px] font-mono text-slate-500">TruncatedSVD + CountVectorizer</span>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+        <div class="bg-[#080E14] border border-slate-800 p-2.5 rounded-lg">
+          <div class="text-[10px] text-slate-400">SMILES 1–3 grams</div>
+          <div class="text-sm font-bold text-[#F6C992] font-mono mt-1">32 dims</div>
+          <div class="text-[9px] text-slate-500 mt-0.5">Subword tokens</div>
+        </div>
+        <div class="bg-[#080E14] border border-slate-800 p-2.5 rounded-lg">
+          <div class="text-[10px] text-slate-400">2D Similarity</div>
+          <div class="text-sm font-bold text-[#F6C992] font-mono mt-1">32 dims</div>
+          <div class="text-[9px] text-slate-500 mt-0.5">Tanimoto kernel</div>
+        </div>
+        <div class="bg-[#080E14] border border-slate-800 p-2.5 rounded-lg">
+          <div class="text-[10px] text-slate-400">Protein 3-mers</div>
+          <div class="text-sm font-bold text-[#09A1A1] font-mono mt-1">32 dims</div>
+          <div class="text-[9px] text-slate-500 mt-0.5">Catalytic motifs</div>
+        </div>
+        <div class="bg-[#080E14] border border-slate-800 p-2.5 rounded-lg">
+          <div class="text-[10px] text-slate-400">Smith-Waterman</div>
+          <div class="text-sm font-bold text-[#09A1A1] font-mono mt-1">32 dims</div>
+          <div class="text-[9px] text-slate-500 mt-0.5">Homology kernel</div>
+        </div>
+      </div>
+      <div class="mt-3.5 bg-[#09A1A1]/5 border border-[#09A1A1]/20 rounded-lg p-2.5 flex items-center justify-between text-xs">
+        <span class="text-slate-300">Fused Joint Interaction Vector:</span>
+        <span class="font-mono font-bold text-[#09A1A1]">X ∈ ℝ¹²⁸ (128 continuous features)</span>
+      </div>
+    </div>
+
+    <!-- Arrow -->
+    <div class="flow-line"></div>
+
+    <!-- Stage 3: Dual-Engine Models -->
+    <div class="bg-[#0C151D] border border-slate-800 rounded-xl p-4 sm:p-5 shadow-lg">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs font-bold text-[#09A1A1] uppercase tracking-wider flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-[#09A1A1]"></span> Stage 3: Multi-Seed Ensemble Inference
+        </span>
+        <span class="text-[11px] font-mono text-slate-500">HistGradientBoosting + PyTorch</span>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+        <div class="bg-[#080E14] border border-slate-800 p-3 rounded-lg">
+          <div class="text-[10px] text-slate-400">Tree Seed 0</div>
+          <div class="text-base font-bold text-white font-mono mt-1">8.62</div>
+          <div class="text-[9px] text-slate-500 mt-0.5">Random State 42</div>
+        </div>
+        <div class="bg-[#080E14] border border-slate-800 p-3 rounded-lg">
+          <div class="text-[10px] text-slate-400">Tree Seed 1</div>
+          <div class="text-base font-bold text-white font-mono mt-1">8.58</div>
+          <div class="text-[9px] text-slate-500 mt-0.5">Random State 43</div>
+        </div>
+        <div class="bg-[#080E14] border border-slate-800 p-3 rounded-lg">
+          <div class="text-[10px] text-slate-400">Tree Seed 2</div>
+          <div class="text-base font-bold text-white font-mono mt-1">8.74</div>
+          <div class="text-[9px] text-slate-500 mt-0.5">Random State 44</div>
+        </div>
+        <div class="bg-[#080E14] border border-slate-800 p-3 rounded-lg">
+          <div class="text-[10px] text-slate-400">PyTorch Neural</div>
+          <div class="text-base font-bold text-[#09A1A1] font-mono mt-1">8.68</div>
+          <div class="text-[9px] text-slate-500 mt-0.5">1D-CNN Head</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Arrow -->
+    <div class="flow-line"></div>
+
+    <!-- Stage 4: Calibration & Uncertainty Engine -->
+    <div class="bg-[#0C151D] border border-slate-800 rounded-xl p-4 sm:p-5 shadow-lg">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs font-bold text-[#D396A6] uppercase tracking-wider flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-[#D396A6]"></span> Stage 4: Aggregation & Isotonic Calibration
+        </span>
+        <span class="text-[11px] font-mono text-slate-500">Uncertainty Spread (σ)</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+        <div class="bg-[#080E14] border border-slate-800 p-3 rounded-lg">
+          <div class="text-[10px] text-slate-400">Inverse-MSE Weighted Mean</div>
+          <div class="text-lg font-bold text-[#ACC0D3] font-mono mt-1">8.655 pKd</div>
+          <div class="text-[9px] text-slate-500 mt-0.5">ȳ = Σ (wᵢ · yᵢ)</div>
+        </div>
+        <div class="bg-[#080E14] border border-slate-800 p-3 rounded-lg">
+          <div class="text-[10px] text-slate-400">Isotonic Calibrated Score</div>
+          <div class="text-lg font-bold text-[#09A1A1] font-mono mt-1">8.650 pKd</div>
+          <div class="text-[9px] text-slate-500 mt-0.5">f*(ȳ) bias corrected</div>
+        </div>
+        <div class="bg-[#080E14] border border-slate-800 p-3 rounded-lg">
+          <div class="text-[10px] text-slate-400">Ensemble Disagreement (σ)</div>
+          <div class="text-lg font-bold text-[#F6C992] font-mono mt-1">±0.061</div>
+          <div class="text-[9px] text-slate-500 mt-0.5">High Confidence Bound</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Arrow -->
+    <div class="flow-line"></div>
+
+    <!-- Stage 5: Final Output -->
+    <div class="bg-gradient-to-br from-[#0C151D] to-[#0A1E24] border border-[#09A1A1]/40 rounded-xl p-4 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs font-bold text-[#09A1A1] uppercase tracking-wider flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#09A1A1] animate-ping"></span> Stage 5: Final Pharmacological Verdict
+        </span>
+        <span class="text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded">
+          ✓ Active Hit (Binds)
+        </span>
+      </div>
+      
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center my-4">
+        <div class="bg-[#080E14]/80 p-3.5 rounded-lg border border-slate-800">
+          <div class="text-[11px] text-slate-400">Predicted Affinity</div>
+          <div class="text-3xl font-extrabold text-white font-mono mt-1">8.65</div>
+          <div class="text-[10px] text-slate-500 mt-1">pK<sub>d</sub> = −log₁₀(K<sub>d</sub> / 10⁹)</div>
+        </div>
+        <div class="bg-[#080E14]/80 p-3.5 rounded-lg border border-slate-800">
+          <div class="text-[11px] text-slate-400">Dissociation Constant</div>
+          <div class="text-3xl font-extrabold text-[#F6C992] font-mono mt-1">2.24 nM</div>
+          <div class="text-[10px] text-slate-500 mt-1">K<sub>d</sub> = 10^(9 − 8.65)</div>
+        </div>
+        <div class="bg-[#080E14]/80 p-3.5 rounded-lg border border-slate-800">
+          <div class="text-[11px] text-slate-400">Classification Level</div>
+          <div class="text-xl font-bold text-[#09A1A1] mt-2">Very High Binding</div>
+          <div class="text-[10px] text-slate-400 mt-1">Sub-nanomolar potency</div>
+        </div>
+      </div>
+
+      <!-- 95% Confidence Interval Bar -->
+      <div class="bg-[#080E14] p-3 rounded-lg border border-slate-800/80">
+        <div class="flex justify-between text-xs text-slate-400 mb-1.5">
+          <span>95% Calibrated Confidence Interval</span>
+          <span class="font-mono text-[#09A1A1] font-semibold">[ 8.53 pKd — 8.77 pKd ]</span>
+        </div>
+        <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden relative">
+          <div class="bg-gradient-to-r from-[#09A1A1] to-[#F6C992] h-full" style="width: 78%; margin-left: 12%;"></div>
+        </div>
+        <div class="flex justify-between text-[10px] text-slate-500 mt-1">
+          <span>5.0 (Weak / Baseline floor)</span>
+          <span>7.0 (Active threshold)</span>
+          <span>9.0+ (Picomolar potency)</span>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</body>
+</html>

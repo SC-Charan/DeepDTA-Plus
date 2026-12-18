@@ -397,6 +397,7 @@ export function generateMockPrediction(
     binding_explanation: explanation,
     created_at: stableTimestamp,
     is_mock: true,
+    source: "mock",
     baselines: BENCHMARK_METRICS,
     residues: sampleResidues,
     selectivity,
